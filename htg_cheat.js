@@ -205,7 +205,6 @@ async function main() {
 
     switch (cmd) {
       case 'read':
-      case undefined:
         console.log('\n=== Game State ===');
         console.log(`  Black Hole Mass:  ${fmt(init.mass)} kg`);
         console.log(`  Accretion Energy: ${fmt(init.energy)}`);
@@ -245,7 +244,7 @@ async function main() {
       }
 
       case 'curvature': {
-        const val = parseInt(args[0]) || 9999;
+        const val = parseFloat(args[0]) || 9999;
         console.log(`Setting curvature to ${val}...`);
         const r = await modifyState(eval_, { 'permanent.curvature': val });
         console.log(r.success ? `✓ Curvature set to ${r.newState.curvature}` : `✗ ${r.error}`);
@@ -327,10 +326,12 @@ async function main() {
         const path = args[0];
         let val = args.slice(1).join(' ');
         if (!path) { console.error('Usage: set <dot.path> <value>'); break; }
-        const num = parseFloat(val);
-        if (!isNaN(num) && val.trim() === String(num)) val = num;
-        else if (val === 'true') val = true;
+        if (val === 'true') val = true;
         else if (val === 'false') val = false;
+        else {
+          const num = parseFloat(val);
+          if (!isNaN(num) && val.trim() !== '') val = num;
+        }
         console.log(`Setting ${path} = ${JSON.stringify(val)}...`);
         const r = await modifyState(eval_, { [path]: val });
         console.log(r.success ? `✓ Done` : `✗ ${r.error}`);
@@ -339,7 +340,7 @@ async function main() {
 
       case 'watch': {
         console.log('Watching game state (Ctrl+C to stop)...\n');
-        setInterval(async () => {
+        const timer = setInterval(async () => {
           try {
             const s = await eval_(`
               (function() {
@@ -357,13 +358,23 @@ async function main() {
               const d = JSON.parse(s);
               process.stdout.write(`\r  Mass: ${fmt(d.mass)} kg | Energy: ${fmt(d.energy)} | Curvature: ${d.curvature} | Disk: ${fmt(d.disk)}     `);
             }
-          } catch(e) {}
+          } catch(e) {
+            clearInterval(timer);
+          }
         }, 500);
-        break;
+        // Wait for Ctrl+C, then clean up
+        process.on('SIGINT', () => {
+          clearInterval(timer);
+          ws.close();
+          ws.terminate();
+          process.exit(0);
+        });
+        // Keep process alive, prevent finally from closing ws immediately
+        await new Promise(() => {});
       }
 
       default:
-        console.log('Commands: read, energy [val], curvature [val], mass [val], max-all, upgrades, set <path> <val>, watch');
+        console.log('Commands: read, energy [val], curvature [val], mass [val], runtime [sec], max-all, upgrades, set <path> <val>, watch');
     }
   } finally {
     ws.close();

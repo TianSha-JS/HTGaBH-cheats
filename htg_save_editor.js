@@ -70,10 +70,10 @@ async function loadGameState(ws) {
 }
 
 async function saveGameState(ws, stateObj) {
-  const stateJson = JSON.stringify(stateObj).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const stateJson = JSON.stringify(JSON.stringify(stateObj));
   return await evaluate(ws, `
     (async () => {
-      const state = JSON.parse('${stateJson}');
+      const state = JSON.parse(${stateJson});
       await window.electronAPI.save.save(state);
       return 'saved';
     })()
@@ -167,8 +167,8 @@ async function main() {
       }
 
       case 'curvature': {
-        const val = parseInt(args[0]);
-        if (isNaN(val)) { console.error('Usage: curvature <integer>'); break; }
+        const val = parseFloat(args[0]);
+        if (isNaN(val)) { console.error('Usage: curvature <number>'); break; }
         state.permanent.curvature = val;
         state.lifetime.totalCurvatureEarned = Math.max(state.lifetime.totalCurvatureEarned, val);
         await saveGameState(ws, state);
@@ -258,4 +258,4 @@ async function main() {
   }
 }
 
-main().catch(e => { console.error('Error:', e.message); process.exit(1); });
+main().then(() => process.exit(0)).catch(e => { console.error('Error:', e.message); process.exit(1); });

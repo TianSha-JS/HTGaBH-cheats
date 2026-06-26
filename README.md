@@ -1,5 +1,7 @@
 # HTG Black Hole Cheat Tool
 
+[中文文档](README.zh-CN.md)
+
 A cheat/editor tool for the Steam game **"How To Grow a Black Hole"** (App ID: 4562150).
 
 Works by connecting to the game's Electron renderer via **Chrome DevTools Protocol (CDP)** and dispatching React state updates directly into the game's runtime memory.
