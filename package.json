@@ -1,0 +1,17 @@
+{
+  "name": "htg-bh-cheat",
+  "version": "1.0.0",
+  "description": "Cheat/edit tool for 'How To Grow a Black Hole' (Steam) via Chrome DevTools Protocol",
+  "main": "htg_cheat.js",
+  "scripts": {
+    "start": "node htg_cheat.js",
+    "read": "node htg_cheat.js read",
+    "max": "node htg_cheat.js max-all",
+    "watch": "node htg_cheat.js watch"
+  },
+  "keywords": ["cheat", "steam", "electron", "how-to-grow-a-black-hole", "cdp"],
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
